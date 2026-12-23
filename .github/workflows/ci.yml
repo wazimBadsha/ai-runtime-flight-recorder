@@ -27,3 +27,4 @@ jobs:
       - run: python -m aibpe verify governed-refund-demo --store /tmp/aibpe-governed-refund-demo
         env:
           PYTHONPATH: src
+      - run: node --test tests/test_cloud_demo_hash.mjs
