@@ -48,7 +48,7 @@ Evidence Artifact
 
 ## Implemented in v0.2
 
-- immutable event envelope with hash chaining
+- immutable event envelope with hash chaining and content-hash verification
 - run manifest for model, prompt, retrieval, memory, tools, policy and environment
 - local JSONL event store
 - content-addressed artifacts
@@ -85,6 +85,23 @@ Optional explorer:
 
 Then open http://127.0.0.1:8000.
 
+## Governed refund workflow reference demo
+
+A synthetic, offline-only workflow demonstrates the application boundary around AIBPE:
+
+    PYTHONPATH=src python examples/governed_refund_demo.py --output .aibpe-demo
+    PYTHONPATH=src python -m aibpe verify governed-refund-demo --store .aibpe-demo
+
+The example separates a refund proposal from deterministic policy authorization and execution. High-value refunds require an approval bound to the exact proposed action and an expiry. A synthetic provider demonstrates idempotent retries. AIBPE records the policy and tool evidence.
+
+This is a deterministic reference example, not a live LLM agent, authenticated approval service, payment integration or production refund system. It uses synthetic identifiers and never contacts a payment provider. The application policy is the enforcement point; AIBPE is the evidence recorder.
+
+See [the six-control capability audit](docs/AGENTIC_WORKFLOW_EVIDENCE_AUDIT.md) for the implementation matrix, verified boundaries and remaining gaps.
+
+## Public cloud showcase
+
+The optional Vercel showcase under `site/flight-recorder` is a read-only presentation backed by two fixed synthetic fixture runs. Its event payloads use the same canonical content-hash contract as the Python recorder. It is not connected to a live AIBPE event store, and it must never contain customer or production traces.
+
 ## Evidence model
 
 AIBPE deliberately distinguishes:
@@ -117,6 +134,7 @@ examples/           reproducible demos
 tests/              automated verification
 docs/               architecture/spec/product/security
 ui/                 explorer interface
+site/               optional synthetic public showcase
 medium/             technical article
 
 ## Status

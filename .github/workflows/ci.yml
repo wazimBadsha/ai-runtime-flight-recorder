@@ -21,3 +21,10 @@ jobs:
       - run: python examples/full_demo.py
         env:
           PYTHONPATH: src
+      - run: python examples/governed_refund_demo.py --output /tmp/aibpe-governed-refund-demo
+        env:
+          PYTHONPATH: src
+      - run: python -m aibpe verify governed-refund-demo --store /tmp/aibpe-governed-refund-demo
+        env:
+          PYTHONPATH: src
+      - run: node --test tests/test_cloud_demo_hash.mjs

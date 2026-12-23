@@ -2,10 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from aibpe.cli import load_run_events
 from aibpe.compare import compare_facts
 from aibpe.events import Event, EventType
 from aibpe.fingerprint import behavioral_fingerprint
 from aibpe.intervention import Intervention, diff_paths
+from aibpe.recorder import Recorder
+from aibpe.runtime import DeterministicAgent
 from aibpe.store import LocalStore
 from aibpe.verify import verify_chain
 
@@ -35,6 +38,41 @@ class CoreTests(unittest.TestCase):
             store.append(Event("r1", 1, EventType.RUN_STARTED, {"x": 1}))
             store.append(Event("r1", 2, EventType.RUN_COMPLETED, {"ok": True}))
             events = tuple(store.read("r1"))
+            ok, message = verify_chain(events)
+            self.assertTrue(ok, message)
+
+    def test_event_chain_rejects_payload_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalStore(tmp)
+            store.append(Event("r1", 1, EventType.RUN_STARTED, {"x": 1}))
+            events = list(store.read("r1"))
+            events[0]["payload"]["x"] = 2
+            ok, message = verify_chain(events)
+            self.assertFalse(ok)
+            self.assertIn("content_hash mismatch", message)
+
+    def test_event_chain_rejects_hash_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalStore(tmp)
+            store.append(Event("r1", 1, EventType.RUN_STARTED, {"x": 1}))
+            events = list(store.read("r1"))
+            events[0]["content_hash"] = "0" * 64
+            ok, message = verify_chain(events)
+            self.assertFalse(ok)
+            self.assertIn("content_hash mismatch", message)
+
+    def test_event_chain_rejects_empty_input(self):
+        ok, message = verify_chain([])
+        self.assertFalse(ok)
+        self.assertEqual(message, "empty event chain")
+
+    def test_cli_reads_recorder_save_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recorder = Recorder("saved-run", tmp, capture_raw=False)
+            DeterministicAgent().run({"prompt": {"template": "test"}}, recorder)
+            recorder.save()
+            events = load_run_events(tmp, "saved-run")
+            self.assertTrue(events)
             ok, message = verify_chain(events)
             self.assertTrue(ok, message)
 
