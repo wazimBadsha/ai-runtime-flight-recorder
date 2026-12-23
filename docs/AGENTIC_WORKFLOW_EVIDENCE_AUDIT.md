@@ -22,14 +22,16 @@ This audit reviews AIBPE's `main` implementation and the `feat/governed-refund-w
 - Make CLI inspection and verification read the same nested event layout written by `Recorder.save()`, with fallback support for `LocalStore` JSONL files.
 - Add a deterministic synthetic refund example with exact-action approval, approval expiry, deterministic policy limits and an idempotent fake provider.
 - Add automated tests for those boundaries and CI steps to run the example and verify its recorded evidence.
+- Replace placeholder hashes in the public showcase fixtures with canonical SHA-256 event hashes and add Node.js tests for key-order stability, payload tampering and previous-hash sensitivity.
 
 ## Verified repository facts and caveats
 
 - AIBPE is a vendor-neutral runtime for capturing structured AI runtime evidence and analyzing behavioral changes.
 - v0.2 includes event envelopes, hash chaining, manifests, local JSONL storage, content-addressed artifacts, fingerprints, structural diffs, interventions, trajectory comparison, boundary capture, OpenAI-compatible and MCP-style adapters, SQLite indexing and an optional explorer.
-- The CI workflow runs unit tests and deterministic examples. The new workflow additionally runs the governed refund example and invokes the CLI verifier on its generated evidence. The final result must be read from the GitHub Actions run linked to the merge commit before claiming CI success.
+- The CI workflow runs unit tests and deterministic examples. It also runs the governed refund example, verifies its generated evidence with the CLI, and tests canonical hashing in the public showcase fixture code. Record the final Actions result for the PR head before making a merge-level CI claim.
 - Hash chaining and content-hash verification provide tamper evidence, not cryptographic authenticity. Signed manifests are still required when evidence crosses trust boundaries.
 - The sample refund proposal is generated deterministically. No live model, human identity provider, payment processor, customer data or external side effect is involved.
+- The public Vercel showcase is backed by two fixed synthetic fixture runs. It is not a live connection to the local recorder, a dynamic collector or a customer deployment.
 
 ## Demonstration boundary
 
