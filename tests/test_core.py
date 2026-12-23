@@ -1,6 +1,5 @@
 import tempfile
 import unittest
-from pathlib import Path
 
 from aibpe.compare import compare_facts
 from aibpe.events import Event, EventType
@@ -37,6 +36,26 @@ class CoreTests(unittest.TestCase):
             events = tuple(store.read("r1"))
             ok, message = verify_chain(events)
             self.assertTrue(ok, message)
+
+    def test_event_chain_rejects_payload_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalStore(tmp)
+            store.append(Event("r1", 1, EventType.RUN_STARTED, {"x": 1}))
+            events = list(store.read("r1"))
+            events[0]["payload"]["x"] = 2
+            ok, message = verify_chain(events)
+            self.assertFalse(ok)
+            self.assertIn("content_hash mismatch", message)
+
+    def test_event_chain_rejects_hash_tampering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = LocalStore(tmp)
+            store.append(Event("r1", 1, EventType.RUN_STARTED, {"x": 1}))
+            events = list(store.read("r1"))
+            events[0]["content_hash"] = "0" * 64
+            ok, message = verify_chain(events)
+            self.assertFalse(ok)
+            self.assertIn("content_hash mismatch", message)
 
     def test_diff_paths_detects_add_remove(self):
         self.assertEqual(diff_paths({"a": 1}, {"a": 1, "b": 2}), ["b"])
