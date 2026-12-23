@@ -3,9 +3,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from .compare import compare_facts
-from .events import EventType
 from .fingerprint import behavioral_fingerprint
 from .intervention import Intervention
 from .recorder import Recorder
@@ -13,6 +13,19 @@ from .replay import exact_replay
 from .runtime import DeterministicAgent
 from .store import LocalStore
 from .verify import verify_chain
+
+
+def load_run_events(root: str | Path, run_id: str) -> list[dict[str, Any]]:
+    """Load events from Recorder.save() layout, falling back to LocalStore layout."""
+    run_events = Path(root) / run_id / "events.jsonl"
+    if run_events.is_file():
+        return [
+            json.loads(line)
+            for line in run_events.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    return list(LocalStore(root).read(run_id))
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="aibpe", description="AI Behavioral Provenance Engine")
@@ -61,13 +74,13 @@ def main() -> None:
         print(json.dumps({"run_id": args.run_id, "path": str(path), "output": result.output}, indent=2))
 
     elif args.command == "inspect":
-        print(json.dumps(list(LocalStore(args.store).read(args.run_id)), indent=2))
+        print(json.dumps(load_run_events(args.store, args.run_id), indent=2))
 
     elif args.command == "replay":
         print(json.dumps(exact_replay(args.store, args.run_id), indent=2))
 
     elif args.command == "verify":
-        ok, message = verify_chain(LocalStore(args.store).read(args.run_id))
+        ok, message = verify_chain(load_run_events(args.store, args.run_id))
         print(json.dumps({"ok": ok, "message": message}, indent=2))
         raise SystemExit(0 if ok else 1)
 
@@ -99,6 +112,7 @@ def main() -> None:
             "changed_paths": result.changed_paths,
             "fingerprints_differ": result.behavior_changed,
         }, indent=2))
+
 
 if __name__ == "__main__":
     main()
