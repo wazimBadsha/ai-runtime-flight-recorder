@@ -28,7 +28,9 @@ def _event_content_hash(event: Mapping[str, Any]) -> str | None:
 
 def verify_chain(events: Iterable[Mapping[str, object]]) -> tuple[bool, str]:
     previous: str | None = None
+    seen = False
     for index, event in enumerate(events):
+        seen = True
         if event.get("previous_hash") != previous:
             return False, f"event {index}: previous_hash mismatch"
 
@@ -41,4 +43,6 @@ def verify_chain(events: Iterable[Mapping[str, object]]) -> tuple[bool, str]:
 
         previous = actual_hash
 
+    if not seen:
+        return False, "empty event chain"
     return True, "chain verified"
