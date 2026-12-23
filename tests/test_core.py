@@ -1,10 +1,14 @@
 import tempfile
 import unittest
+from pathlib import Path
 
+from aibpe.cli import load_run_events
 from aibpe.compare import compare_facts
 from aibpe.events import Event, EventType
 from aibpe.fingerprint import behavioral_fingerprint
 from aibpe.intervention import Intervention, diff_paths
+from aibpe.recorder import Recorder
+from aibpe.runtime import DeterministicAgent
 from aibpe.store import LocalStore
 from aibpe.verify import verify_chain
 
@@ -56,6 +60,21 @@ class CoreTests(unittest.TestCase):
             ok, message = verify_chain(events)
             self.assertFalse(ok)
             self.assertIn("content_hash mismatch", message)
+
+    def test_event_chain_rejects_empty_input(self):
+        ok, message = verify_chain([])
+        self.assertFalse(ok)
+        self.assertEqual(message, "empty event chain")
+
+    def test_cli_reads_recorder_save_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            recorder = Recorder("saved-run", tmp, capture_raw=False)
+            DeterministicAgent().run({"prompt": {"template": "test"}}, recorder)
+            recorder.save()
+            events = load_run_events(tmp, "saved-run")
+            self.assertTrue(events)
+            ok, message = verify_chain(events)
+            self.assertTrue(ok, message)
 
     def test_diff_paths_detects_add_remove(self):
         self.assertEqual(diff_paths({"a": 1}, {"a": 1, "b": 2}), ["b"])
