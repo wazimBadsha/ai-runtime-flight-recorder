@@ -98,6 +98,10 @@ This is a deterministic reference example, not a live LLM agent, authenticated a
 
 See [the six-control capability audit](docs/AGENTIC_WORKFLOW_EVIDENCE_AUDIT.md) for the implementation matrix, verified boundaries and remaining gaps.
 
+## Public cloud showcase
+
+The optional Vercel showcase under `site/flight-recorder` is a read-only presentation backed by two fixed synthetic fixture runs. Its event payloads use the same canonical content-hash contract as the Python recorder. It is not connected to a live AIBPE event store, and it must never contain customer or production traces.
+
 ## Evidence model
 
 AIBPE deliberately distinguishes:
@@ -130,6 +134,7 @@ examples/           reproducible demos
 tests/              automated verification
 docs/               architecture/spec/product/security
 ui/                 explorer interface
+site/               optional synthetic public showcase
 medium/             technical article
 
 ## Status
