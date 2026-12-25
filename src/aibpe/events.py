@@ -21,6 +21,19 @@ class EventType(str, Enum):
     POLICY_DECISION = "policy.decision"
     MODEL_FINAL = "model.final"
     RUN_COMPLETED = "run.completed"
+    EGRESS_REQUESTED = "egress.requested"
+    EGRESS_REDACTED = "egress.redacted"
+    EGRESS_APPROVED = "egress.approved"
+    EGRESS_RESPONSE = "egress.response"
+    EGRESS_FAILED = "egress.failed"
+    APPROVAL_REQUESTED = "approval.requested"
+    APPROVAL_GRANTED = "approval.granted"
+    APPROVAL_DENIED = "approval.denied"
+    APPROVAL_EXPIRED = "approval.expired"
+    MCP_SYNC_STARTED = "mcp.sync.started"
+    MCP_SYNC_RECORD = "mcp.sync.record"
+    MCP_SYNC_QUARANTINED = "mcp.sync.quarantined"
+    MCP_SYNC_COMPLETED = "mcp.sync.completed"
 
 
 def canonical_json(value: Any) -> str:

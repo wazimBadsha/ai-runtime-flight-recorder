@@ -18,7 +18,11 @@ def redact(value: Any) -> Any:
     if isinstance(value, str):
         return redact_text(value)
     if isinstance(value, Mapping):
-        return {str(k): redact(v) for k, v in value.items()}
+        sensitive_key = re.compile(r"(?i)(api[_-]?key|authorization|secret|password|token|cookie)")
+        return {
+            str(k): "[REDACTED]" if sensitive_key.search(str(k)) else redact(v)
+            for k, v in value.items()
+        }
     if isinstance(value, list):
         return [redact(v) for v in value]
     return value
