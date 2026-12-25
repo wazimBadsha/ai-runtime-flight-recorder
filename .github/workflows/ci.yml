@@ -2,29 +2,49 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: python -m unittest discover -s tests -p "test_*.py"
-        env:
-          PYTHONPATH: src
-      - run: python examples/intervention_demo.py
-        env:
-          PYTHONPATH: src
-      - run: python examples/full_demo.py
-        env:
-          PYTHONPATH: src
-      - run: python examples/governed_refund_demo.py --output /tmp/aibpe-governed-refund-demo
-        env:
-          PYTHONPATH: src
-      - run: python -m aibpe verify governed-refund-demo --store /tmp/aibpe-governed-refund-demo
-        env:
-          PYTHONPATH: src
-      - run: node --test tests/test_cloud_demo_hash.mjs
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and dev tools
+        run: python -m pip install --upgrade pip && pip install -e ".[dev]" jsonschema
+      - name: Compile Python sources
+        run: python -m compileall -q src tests examples
+      - name: Lint
+        run: ruff check .
+      - name: Validate event.v1.json schema and EventType parity
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          from aibpe.events import EventType
+
+          schema = json.loads(Path("schemas/event.v1.json").read_text(encoding="utf-8"))
+          Draft202012Validator.check_schema(schema)
+          schema_enum = set(schema["properties"]["event_type"]["enum"])
+          code_enum = {e.value for e in EventType}
+          assert schema_enum == code_enum, (schema_enum - code_enum, code_enum - schema_enum)
+          print(f"event.v1.json valid; {len(schema_enum)} event types match EventType")
+          PY
+      - name: Run pytest
+        run: pytest -q
+      - name: Run demos and verification
+        run: |
+          python examples/intervention_demo.py
+          python examples/full_demo.py
+          python examples/governed_refund_demo.py --output /tmp/aibpe-governed-refund-demo
+          python -m aibpe verify governed-refund-demo --store /tmp/aibpe-governed-refund-demo
+      - name: Run JS hash parity test
+        run: node --test tests/test_cloud_demo_hash.mjs

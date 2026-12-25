@@ -19,16 +19,24 @@ class Recorder:
         *,
         capture_raw: bool = True,
         runtime: dict[str, Any] | None = None,
+        producer: str = "aibpe",
     ) -> None:
         self.run_id = run_id
         self.root = Path(root)
         self.capture_raw = capture_raw
+        self.producer = producer
         self.manifest = RunManifest(run_id=run_id, created_at_ns=time.time_ns(), runtime=runtime or {})
         self.events: list[Event] = []
         self._seq = 0
         self._previous_hash: str | None = None
 
-    def event(self, event_type: EventType, payload: dict[str, Any]) -> Event:
+    def event(
+        self,
+        event_type: EventType,
+        payload: dict[str, Any],
+        *,
+        producer: str | None = None,
+    ) -> Event:
         self._seq += 1
         safe_payload = redact(payload) if not self.capture_raw else payload
         event = Event(
@@ -36,6 +44,7 @@ class Recorder:
             sequence=self._seq,
             event_type=event_type,
             payload=safe_payload,
+            producer=producer or self.producer,
             timestamp_ns=time.time_ns(),
             previous_hash=self._previous_hash,
         ).materialized()

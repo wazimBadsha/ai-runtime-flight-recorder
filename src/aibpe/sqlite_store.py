@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from collections.abc import Iterable
+from contextlib import closing
 from pathlib import Path
 
 
@@ -10,7 +11,7 @@ class SQLiteIndex:
     def __init__(self, path: str | Path = ".aibpe/index.db") -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS runs (run_id TEXT PRIMARY KEY, created_at_ns INTEGER NOT NULL, manifest_json TEXT NOT NULL)"
             )
@@ -19,7 +20,7 @@ class SQLiteIndex:
             )
 
     def index(self, manifest: dict, events: Iterable[dict]) -> None:
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute(
                 "INSERT OR REPLACE INTO runs(run_id, created_at_ns, manifest_json) VALUES(?,?,?)",
                 (manifest["run_id"], manifest["created_at_ns"], json.dumps(manifest, sort_keys=True)),
@@ -30,8 +31,16 @@ class SQLiteIndex:
                     (event["run_id"], event["sequence"], event["event_type"], json.dumps(event, sort_keys=True)),
                 )
 
+    def events_for_run(self, run_id: str) -> list[dict]:
+        with closing(sqlite3.connect(self.path)) as db:
+            rows = db.execute(
+                "SELECT event_json FROM events WHERE run_id = ? ORDER BY sequence ASC",
+                (run_id,),
+            ).fetchall()
+        return [json.loads(r[0]) for r in rows]
+
     def recent_runs(self, limit: int = 20) -> list[dict]:
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             rows = db.execute(
                 "SELECT run_id, created_at_ns, manifest_json FROM runs ORDER BY created_at_ns DESC LIMIT ?",
                 (limit,),
