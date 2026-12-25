@@ -1,6 +1,5 @@
 import tempfile
 import unittest
-from pathlib import Path
 
 from aibpe.cli import load_run_events
 from aibpe.compare import compare_facts

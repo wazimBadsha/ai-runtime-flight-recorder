@@ -1,6 +1,8 @@
 import unittest
+
 from aibpe.experiment import run_intervention
 from aibpe.intervention import Intervention
+
 
 class ExperimentTests(unittest.TestCase):
     def test_run_intervention_separates_dependency_and_behavior(self):

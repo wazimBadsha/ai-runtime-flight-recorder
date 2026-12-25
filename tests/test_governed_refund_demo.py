@@ -1,21 +1,25 @@
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from examples.governed_refund_demo import (
-    Approval, ApprovalRequired, FakePaymentProvider, RefundPolicy,
-    RefundProposal, RefundService,
-)
 from aibpe.boundaries import RuntimeBoundary
 from aibpe.recorder import Recorder
+from examples.governed_refund_demo import (
+    Approval,
+    ApprovalRequired,
+    FakePaymentProvider,
+    RefundPolicy,
+    RefundProposal,
+    RefundService,
+)
 
 
 class GovernedRefundDemoTests(unittest.TestCase):
     def setUp(self):
         self.policy = RefundPolicy()
         self.proposal = RefundProposal("ORDER-SYN-TEST", 12_500, "USD", "synthetic test")
-        self.now = datetime.now(timezone.utc)
+        self.now = datetime.now(UTC)
 
     def test_high_value_requires_human_approval(self):
         with self.assertRaises(ApprovalRequired):
