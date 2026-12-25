@@ -8,7 +8,7 @@ import argparse
 import hashlib
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -73,7 +73,7 @@ class RefundPolicy:
 
         if approval is None:
             raise ApprovalRequired("human approval required for this exact refund action")
-        current_time = now or datetime.now(timezone.utc)
+        current_time = now or datetime.now(UTC)
         if approval.action_hash != action_hash:
             raise PermissionError("approval does not match the proposed refund action")
         if approval.expires_at <= current_time:
@@ -173,7 +173,7 @@ def run_demo(output: Path) -> dict[str, Any]:
     approval = Approval(
         high_value.action_hash(),
         "synthetic-approver",
-        datetime.now(timezone.utc) + timedelta(minutes=5),
+        datetime.now(UTC) + timedelta(minutes=5),
     )
     grant = policy.authorize(high_value, approval)
     boundary.policy("refund.execute", "approved", policy_id=policy.policy_id,

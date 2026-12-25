@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+
 def create_app(root: str = ".aibpe"):
     try:
         from fastapi import FastAPI, HTTPException

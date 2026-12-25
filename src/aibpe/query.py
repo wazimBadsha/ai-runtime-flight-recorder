@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+
 def list_run_ids(root: str | Path = ".aibpe") -> list[str]:
     path = Path(root)
     if not path.exists():

@@ -2,7 +2,6 @@ from aibpe.compare import compare_facts
 from aibpe.intervention import Intervention
 from aibpe.report import evidence_report
 
-
 baseline = {
     "model": {"name": "demo-llm", "temperature": 0.2},
     "prompt": {"template": "answer-v1"},

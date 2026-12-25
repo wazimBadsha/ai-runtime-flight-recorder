@@ -7,6 +7,7 @@ from typing import Any
 from .events import canonical_json
 from .models import ArtifactRef
 
+
 class ContentAddressedStore:
     def __init__(self, root: str | Path = ".aibpe/blobs") -> None:
         self.root = Path(root)

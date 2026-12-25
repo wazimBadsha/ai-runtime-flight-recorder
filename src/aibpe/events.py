@@ -52,7 +52,7 @@ class Event:
     schema_version: str = "aibpe.event.v1"
     previous_hash: str | None = None
 
-    def materialized(self) -> "Event":
+    def materialized(self) -> Event:
         event_id = self.event_id or str(uuid.uuid4())
         timestamp_ns = self.timestamp_ns or time.time_ns()
         return Event(

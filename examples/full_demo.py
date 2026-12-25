@@ -1,7 +1,6 @@
 from pathlib import Path
 
 from aibpe.diff import compare_runs
-from aibpe.intervention import Intervention
 from aibpe.recorder import Recorder
 from aibpe.replay import exact_replay
 from aibpe.runtime import DeterministicAgent

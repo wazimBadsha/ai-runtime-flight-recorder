@@ -10,6 +10,7 @@ from .events import Event, EventType, canonical_json
 from .models import ArtifactRef, RunManifest
 from .redaction import redact
 
+
 class Recorder:
     def __init__(
         self,

@@ -8,6 +8,7 @@ from aibpe.redaction import redact
 from aibpe.runtime import DeterministicAgent
 from aibpe.trajectory import compare_trajectories
 
+
 class AdvancedTests(unittest.TestCase):
     def test_content_addressed_store_is_stable(self):
         with tempfile.TemporaryDirectory() as tmp:

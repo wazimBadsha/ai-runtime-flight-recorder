@@ -7,6 +7,7 @@ from typing import Any
 from ..events import EventType
 from ..recorder import Recorder
 
+
 class OpenAICompatibleClient:
     """Tiny dependency-free client for OpenAI-compatible chat endpoints."""
 

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from .compare import compare_facts
 from .fingerprint import behavioral_fingerprint
 from .intervention import Intervention
+
 
 @dataclass(frozen=True)
 class ExperimentResult:

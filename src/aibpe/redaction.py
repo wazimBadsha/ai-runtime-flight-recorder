@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 DEFAULT_PATTERNS = (
     re.compile(r"(?i)(api[_-]?key|authorization|secret|password)\s*[:=]\s*[^\s,}]+"),

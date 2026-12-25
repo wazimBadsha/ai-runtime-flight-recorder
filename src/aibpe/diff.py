@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from .intervention import diff_paths
-from .trajectory import compare_trajectories, TrajectoryDiff
+from .trajectory import TrajectoryDiff, compare_trajectories
+
 
 @dataclass(frozen=True)
 class RunDiff:
